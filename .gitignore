@@ -1,0 +1,17 @@
+node_modules/
+Videos/
+Images/
+prompts/
+profiles/
+temp_profiles/
+temp_profile_*/
+edge_profiles/
+edge_profile_*/
+cookies/
+frames/
+images_gemini/
+*.log
+*.zip
+prompts_fail.txt
+gallery.json
+queue.json

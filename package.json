@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "express": "^5.2.1",
+    "multer": "^2.0.2",
+    "playwright": "^1.58.2",
+    "readline-sync": "^1.4.10",
+    "ws": "^8.19.0"
+  }
+}

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grok Imagine — Generator Dashboard</title>
+    <meta name="description" content="Grok Imagine automation dashboard for generating AI images and videos">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">✦</div>
+                <span class="brand-text">Grok Imagine</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                        <rect x="14" y="14" width="7" height="7" rx="1" />
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="profiles">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <span>Profiles</span>
+                </a>
+                <a href="#" class="nav-item" data-page="prompts">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span>Single Prompt</span>
+                </a>
+                <a href="#" class="nav-item" data-page="bulk">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <path d="M3 9h18" />
+                        <path d="M9 21V9" />
+                    </svg>
+                    <span>Bulk Generation</span>
+                </a>
+                <a href="#" class="nav-item" data-page="gallery">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <polyline points="21 15 16 10 5 21" />
+                    </svg>
+                    <span>Gallery</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="ws-status" id="wsStatus">
+                    <span class="ws-dot disconnected"></span>
+                    <span>Disconnected</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- DASHBOARD PAGE -->
+            <div class="page active" id="page-dashboard">
+                <div class="page-header" style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <h1>Dashboard</h1>
+                        <p class="page-subtitle">Real-time generation overview</p>
+                    </div>
+                    <div style="display:flex; gap:12px; align-items:center;">
+                        <button class="btn btn-primary" id="startBtn" onclick="startGeneration()" style="display:none">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                <polygon points="5 3 19 12 5 21" />
+                            </svg> Resume
+                        </button>
+                        <button class="btn btn-danger" id="stopBtn" onclick="stopGeneration()" style="display:none">
+                            <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                                <rect x="6" y="6" width="12" height="12" rx="2" />
+                            </svg> Stop
+                        </button>
+                        <span id="genStatusText" class="text-muted" style="font-size:13px; font-weight:500;"></span>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card stat-total">
+                        <div class="stat-value" id="stat-total">0</div>
+                        <div class="stat-label">Total Prompts</div>
+                    </div>
+                    <div class="stat-card stat-completed">
+                        <div class="stat-value" id="stat-completed">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-card stat-failed">
+                        <div class="stat-value" id="stat-failed">0</div>
+                        <div class="stat-label">Failed</div>
+                    </div>
+                    <div class="stat-card stat-remaining">
+                        <div class="stat-value" id="stat-remaining">0</div>
+                        <div class="stat-label">Remaining</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Active Workers</h2>
+                        <span class="badge" id="workerCount">0 active</span>
+                    </div>
+                    <div class="card-body" id="workersContainer"
+                        style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+                        <div class="empty-state" style="grid-column: 1 / -1;">No active workers. Start generation to see
+                            progress here.</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Recent Completions</h2>
+                        <button class="btn btn-sm btn-ghost" onclick="refreshDashboard()">Refresh</button>
+                    </div>
+                    <div class="card-body" id="completedContainer"
+                        style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;">
+                        <div class="empty-state" style="grid-column: 1 / -1;">No completed generations yet.</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Live Log</h2><button class="btn btn-sm btn-ghost" onclick="clearLog()">Clear</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="log-container" id="logContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROFILES PAGE -->
+            <div class="page" id="page-profiles">
+                <div class="page-header">
+                    <h1>Profiles</h1>
+                    <p class="page-subtitle">Manage Grok/X login sessions</p>
+                </div>
+
+                <div class="info-box">
+                    <strong>VPS Users:</strong> On servers without a display, use <em>Import Profile</em> below. Login
+                    on your local machine, save the session JSON, then upload it here.
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Add Profile</h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Tab buttons -->
+                        <div class="btn-group mb-12">
+                            <button class="btn btn-toggle active" onclick="showProfileTab('browser')"
+                                id="tab-browser">Launch Browser (Local)</button>
+                            <button class="btn btn-toggle" onclick="showProfileTab('import')" id="tab-import">Import
+                                Profile (VPS)</button>
+                        </div>
+
+                        <!-- Browser Login Tab -->
+                        <div id="profileTab-browser">
+                            <div class="form-row">
+                                <input type="text" id="newProfileName" class="input"
+                                    placeholder="Profile name (e.g. account1)">
+                                <button class="btn btn-primary" onclick="launchProfile()">Launch Edge & Login</button>
+                            </div>
+                            <div id="profileActions" class="form-row mt-12" style="display:none;">
+                                <button class="btn btn-success" onclick="saveProfile()">Save Session</button>
+                                <button class="btn btn-ghost" onclick="closeProfile()">Close Browser</button>
+                                <span class="text-muted" id="profileStatus"></span>
+                            </div>
+                        </div>
+
+                        <!-- Import Tab (for VPS) -->
+                        <div id="profileTab-import" style="display:none;">
+                            <p class="text-muted mb-12" style="font-size:13px;">Upload a session .json file exported
+                                from a local machine or Playwright storage state.</p>
+                            <div class="form-row">
+                                <input type="text" id="importProfileName" class="input" placeholder="Profile name">
+                                <input type="file" id="importProfileFile" accept=".json" class="input">
+                                <button class="btn btn-primary" onclick="importProfile()">Import</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Saved Profiles</h2>
+                        <button class="btn btn-sm btn-ghost" onclick="loadProfiles()">Refresh</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="profilesList" class="profiles-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROMPTS PAGE -->
+            <div class="page" id="page-prompts">
+                <div class="page-header">
+                    <h1>Prompts</h1>
+                    <p class="page-subtitle">Each prompt gets its own video/image configuration</p>
+                </div>
+
+                <!-- Add Single Prompt -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Add Single Prompt</h2>
+                    </div>
+                    <div class="card-body">
+                        <textarea id="singlePromptText" class="textarea" rows="3"
+                            placeholder="Enter your prompt text here..."></textarea>
+                        <div class="form-row mt-12">
+                            <div>
+                                <label class="form-label">Mode</label>
+                                <select id="sp-mode" class="input" style="width:110px">
+                                    <option value="Video">Video</option>
+                                    <option value="Image">Image</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Aspect Ratio</label>
+                                <select id="sp-aspect" class="input" style="width:110px">
+                                    <option value="16:9">16:9</option>
+                                    <option value="9:16">9:16</option>
+                                    <option value="1:1">1:1</option>
+                                    <option value="3:2">3:2</option>
+                                    <option value="2:3">2:3</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Resolution</label>
+                                <select id="sp-resolution" class="input" style="width:110px">
+                                    <option value="480p">480p</option>
+                                    <option value="720p">720p</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label">Duration</label>
+                                <select id="sp-duration" class="input" style="width:110px">
+                                    <option value="6s">6s</option>
+                                    <option value="10s">10s</option>
+                                </select>
+                            </div>
+                            <div style="align-self:flex-end;">
+                                <button class="btn btn-primary" onclick="addSinglePrompt()">Add Prompt</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Workers (Prompts Page) -->
+                <div id="promptsWorkersContainer" class="grok-grid" style="margin-bottom: 24px;"></div>
+
+                <!-- Recent Single Prompts -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Recent Generations (Top 10)</h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="promptsCompletedContainer" class="grok-grid"></div>
+                    </div>
+                </div>
+
+                <!-- Prompt Queue -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Prompt Queue</h2>
+                        <div style="display:flex;gap:8px;">
+                            <span class="badge" id="promptQueueCount">0 prompts</span>
+                            <button class="btn btn-sm btn-ghost" onclick="loadPromptQueue()">Refresh</button>
+                        </div>
+                    </div>
+                    <div class="card-body" id="promptQueueList"></div>
+                </div>
+            </div>
+
+            <!-- BULK GENERATION PAGE -->
+            <div class="page" id="page-bulk">
+                <div class="page-header">
+                    <h1>Bulk Generation</h1>
+                    <p class="page-subtitle">Import text files and configure default settings for bulk processing</p>
+                </div>
+
+                <!-- Import File -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Import from File</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="upload-zone" id="uploadZone">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="40"
+                                height="40">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="17 8 12 3 7 8" />
+                                <line x1="12" y1="3" x2="12" y2="15" />
+                            </svg>
+                            <p>Drop .txt files here or click to browse</p>
+                            <input type="file" id="fileInput" multiple accept=".txt" style="display:none">
+                        </div>
+                        <p class="text-muted mt-12" style="font-size:12px;">Imported files append multiple prompts to
+                            your queue using the defaults below.</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Bulk Import Default Settings</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="settings-grid">
+                            <div class="setting-group">
+                                <label>Default Mode</label>
+                                <div class="btn-group" id="modeGroup">
+                                    <button class="btn btn-toggle" data-value="Image"
+                                        onclick="toggleSetting(this, 'mode')">Image</button>
+                                    <button class="btn btn-toggle active" data-value="Video"
+                                        onclick="toggleSetting(this, 'mode')">Video</button>
+                                </div>
+                            </div>
+                            <div class="setting-group">
+                                <label>Default Aspect Ratio</label>
+                                <div class="btn-group" id="aspectGroup">
+                                    <button class="btn btn-toggle" data-value="2:3"
+                                        onclick="toggleSetting(this, 'aspectRatio')">2:3</button>
+                                    <button class="btn btn-toggle" data-value="3:2"
+                                        onclick="toggleSetting(this, 'aspectRatio')">3:2</button>
+                                    <button class="btn btn-toggle" data-value="1:1"
+                                        onclick="toggleSetting(this, 'aspectRatio')">1:1</button>
+                                    <button class="btn btn-toggle" data-value="9:16"
+                                        onclick="toggleSetting(this, 'aspectRatio')">9:16</button>
+                                    <button class="btn btn-toggle active" data-value="16:9"
+                                        onclick="toggleSetting(this, 'aspectRatio')">16:9</button>
+                                </div>
+                            </div>
+                            <div class="setting-group">
+                                <label>Default Resolution</label>
+                                <div class="btn-group">
+                                    <button class="btn btn-toggle active" data-value="480p"
+                                        onclick="toggleSetting(this, 'resolution')">480p</button>
+                                    <button class="btn btn-toggle" data-value="720p"
+                                        onclick="toggleSetting(this, 'resolution')">720p</button>
+                                </div>
+                            </div>
+                            <div class="setting-group">
+                                <label>Default Duration</label>
+                                <div class="btn-group">
+                                    <button class="btn btn-toggle active" data-value="6s"
+                                        onclick="toggleSetting(this, 'duration')">6s</button>
+                                    <button class="btn btn-toggle" data-value="10s"
+                                        onclick="toggleSetting(this, 'duration')">10s</button>
+                                </div>
+                            </div>
+                            <div class="setting-group">
+                                <label>Tabs per Window</label>
+                                <input type="number" id="maxTabs" class="input input-sm" value="1" min="1" max="5">
+                            </div>
+                            <div class="setting-group">
+                                <label>Worker Windows <span class="text-muted">(0 = all profiles)</span></label>
+                                <input type="number" id="maxWorkers" class="input input-sm" value="0" min="0">
+                            </div>
+                            <div class="setting-group">
+                                <label>File Handling</label>
+                                <div class="btn-group">
+                                    <button class="btn btn-toggle active" data-value="true"
+                                        onclick="toggleSetting(this, 'overwrite')">Overwrite</button>
+                                    <button class="btn btn-toggle" data-value="false"
+                                        onclick="toggleSetting(this, 'overwrite')">Skip Existing</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GALLERY PAGE -->
+            <div class="page" id="page-gallery">
+                <div class="page-header">
+                    <h1>Gallery</h1>
+                    <p class="page-subtitle">Browse generated content</p>
+                </div>
+
+                <div class="card" style="margin-bottom: 12px;">
+                    <div class="card-body"
+                        style="padding: 12px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                        <span style="font-size:14px; font-weight:500; color:#1f2937">Filters:</span>
+                        <select id="filterMode" class="input input-sm" style="width:120px" onchange="loadGallery()">
+                            <option value="All">All Types</option>
+                            <option value="Video">Video</option>
+                            <option value="Image">Image</option>
+                        </select>
+                        <select id="filterAspect" class="input input-sm" style="width:120px" onchange="loadGallery()">
+                            <option value="All">All Aspects</option>
+                            <option value="16:9">16:9</option>
+                            <option value="9:16">9:16</option>
+                            <option value="1:1">1:1</option>
+                            <option value="3:2">3:2</option>
+                            <option value="2:3">2:3</option>
+                        </select>
+                        <select id="filterRes" class="input input-sm" style="width:120px" onchange="loadGallery()">
+                            <option value="All">All Resolutions</option>
+                            <option value="480p">480p</option>
+                            <option value="720p">720p</option>
+                        </select>
+                        <select id="filterDur" class="input input-sm" style="width:120px" onchange="loadGallery()">
+                            <option value="All">All Durations</option>
+                            <option value="6s">6s</option>
+                            <option value="10s">10s</option>
+                        </select>
+                        <div style="flex:1"></div>
+                        <button class="btn btn-sm btn-ghost" onclick="loadGallery()">Refresh Gallery</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 id="galleryCountHeader">Generated Files</h2>
+                    </div>
+                    <div class="card-body">
+                        <div id="galleryGrid" class="grok-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+
+</html>
